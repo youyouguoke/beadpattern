@@ -76,11 +76,21 @@ export default function RootLayout({
           data-api="https://plausible.shipsolo.io/api/event"
           src="https://plausible.shipsolo.io/js/script.js"
         />
+        {/* Ads: popunder (per network instructions, right before </head>; one per page) */}
+        <script
+          data-cfasync="false"
+          src="https://abscloud.org/1/df2b4efcc05a96b7478525e3df455854"
+        />
       </head>
       <body className="custom-scrollbar overflow-x-hidden bg-background text-on-background font-body-md">
         <Navigation />
         <div className="pt-20">{children}</div>
         <Footer />
+        {/* Ads: social bar (per network instructions, right before </body>) */}
+        <script
+          data-cfasync="false"
+          src="https://bauval.org/14/b3696336dd52e6c87c038cc463e05d37"
+        />
       </body>
     </html>
   );
