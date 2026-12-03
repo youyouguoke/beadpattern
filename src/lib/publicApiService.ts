@@ -53,6 +53,18 @@ export async function getPublishedPatterns(params: PatternListParams = {}): Prom
   return [];
 }
 
+// The public API caps `limit` at 100; page through until a short page.
+export async function getAllPublishedPatterns(params: PatternListParams = {}): Promise<Pattern[]> {
+  const pageSize = 100;
+  const all: Pattern[] = [];
+  for (let page = 1; page <= 30; page++) {
+    const batch = await getPublishedPatterns({ ...params, page, limit: pageSize });
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
 export async function getPatternBySlug(slug: string): Promise<PatternDetail | null> {
   const res = await fetchPublicApi<Record<string, unknown>>(`/patterns/${slug}`, { cache: "no-store" });
   if (!res.success || !res.data) return null;

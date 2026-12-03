@@ -184,7 +184,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           </div>
         )}
 
-        <PatternArchive categorySlug={slug} />
+        <PatternArchive categorySlug={slug} initialPatterns={data?.patterns ?? []} initialCategories={allCategories} />
 
         {relatedCategories.length > 0 && (
           <section className="mt-16 pt-10 border-t border-outline-variant/30">

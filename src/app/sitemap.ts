@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCategories, getCollections, getPublishedPatterns } from "@/lib/publicApiService";
+import { getAllPublishedPatterns, getCategories, getCollections } from "@/lib/publicApiService";
 
 const SITE_URL = "https://beadpatternai.com";
 
@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categories, collections, patterns] = await Promise.all([
     getCategories().catch(() => []),
     getCollections().catch(() => []),
-    getPublishedPatterns({ limit: 1000 }).catch(() => []),
+    getAllPublishedPatterns().catch(() => []),
   ]);
 
   const staticUrls: MetadataRoute.Sitemap = [

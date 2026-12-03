@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { Pattern } from "@/types";
-import { getCategories, getPublishedPatterns, searchPatterns } from "@/lib/publicApiService";
+import { getAllPublishedPatterns, getCategories, searchPatterns } from "@/lib/publicApiService";
 import { getPatternImage } from "@/lib/patternImage";
 import type { Category } from "@/types";
 import SearchSuggestions from "./SearchSuggestions";
@@ -48,6 +48,9 @@ interface PatternArchiveProps {
   searchQuery?: string;
   collectionSlug?: string;
   categorySlug?: string;
+  /** Server-rendered first paint: all published patterns (grid data stripped). */
+  initialPatterns?: Pattern[];
+  initialCategories?: Category[];
 }
 
 const popularSearches = [
@@ -59,15 +62,14 @@ const popularSearches = [
   "Free Printable Grids",
 ];
 
-export default function PatternArchive({ searchQuery = "", collectionSlug = "", categorySlug = "" }: PatternArchiveProps) {
+export default function PatternArchive({ searchQuery = "", collectionSlug = "", categorySlug = "", initialPatterns, initialCategories }: PatternArchiveProps) {
   const searchParams = useSearchParams();
   const qParam = searchParams?.get("q") || "";
   const initialQuery = qParam || searchQuery;
 
   const [query, setQuery] = useState(initialQuery);
-  const [allPatterns, setAllPatterns] = useState<Pattern[]>([]);
-  const [images, setImages] = useState<Record<string, { type: "image" | "svg"; src: string; svg?: string }>>({});
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [allPatterns, setAllPatterns] = useState<Pattern[]>(initialPatterns ?? []);
+  const [categories, setCategories] = useState<Category[]>(initialCategories ?? []);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedDiffs, setSelectedDiffs] = useState<Record<string, boolean>>({ easy: true, medium: true, hard: true });
@@ -87,27 +89,31 @@ export default function PatternArchive({ searchQuery = "", collectionSlug = "", 
     let load: Promise<Pattern[]>;
     if (collectionSlug || categorySlug) {
       const targetSlug = collectionSlug || categorySlug;
-      load = getPublishedPatterns({ [collectionSlug ? "collection" : "category"]: targetSlug });
+      load = getAllPublishedPatterns({ [collectionSlug ? "collection" : "category"]: targetSlug });
     } else {
-      load = query.trim() ? searchPatterns({ q: query }).then((res) => res.patterns) : getPublishedPatterns({});
+      load = query.trim() ? searchPatterns({ q: query }).then((res) => res.patterns) : getAllPublishedPatterns({});
     }
     load
       .then((ps) => {
         setAllPatterns(ps);
-        const map: Record<string, { type: "image" | "svg"; src: string; svg?: string }> = {};
-        for (const p of ps) {
-          map[p.slug] = getPatternImage(p, { width: 320, height: 320, preferGrid: true });
-        }
-        setImages(map);
       })
       .catch((err) => {
         console.error("PatternArchive load failed:", err);
       });
   }, [query, collectionSlug, categorySlug]);
 
+  const images = useMemo(() => {
+    const map: Record<string, { type: "image" | "svg"; src: string; svg?: string }> = {};
+    for (const p of allPatterns) {
+      map[p.slug] = getPatternImage(p, { width: 320, height: 320, preferGrid: true });
+    }
+    return map;
+  }, [allPatterns]);
+
   useEffect(() => {
+    if (initialCategories && initialCategories.length > 0) return;
     getCategories().then(setCategories);
-  }, []);
+  }, [initialCategories]);
 
   const toggleDiff = (id: string) => {
     setSelectedDiffs((prev) => ({ ...prev, [id]: !prev[id] }));

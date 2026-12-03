@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PatternArchive from "@/components/archive/PatternArchive";
 import JsonLd from "@/components/seo/JsonLd";
+import { getAllPublishedPatterns, getCategories } from "@/lib/publicApiService";
 
 export const dynamic = "force-dynamic";
 
@@ -35,12 +36,16 @@ const breadcrumbSchema = {
   ],
 };
 
-export default function PatternsPage() {
+export default async function PatternsPage() {
+  const [patterns, categories] = await Promise.all([
+    getAllPublishedPatterns().catch(() => []),
+    getCategories().catch(() => []),
+  ]);
   return (
     <main className="min-h-screen bg-surface">
       <JsonLd data={breadcrumbSchema} />
       <div className="container-main py-8 pt-28">
-        <PatternArchive />
+        <PatternArchive initialPatterns={patterns} initialCategories={categories} />
       </div>
     </main>
   );

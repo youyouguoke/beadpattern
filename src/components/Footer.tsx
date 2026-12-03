@@ -8,9 +8,9 @@ const footerLinks = {
   "Popular Patterns": [
     { label: "Cute Frog", href: "/pattern/cute-frog" },
     { label: "Kawaii Cat", href: "/pattern/kawaii-cat" },
-    { label: "Ghost Pattern", href: "/pattern/ghost-pattern" },
-    { label: "Flower Pattern", href: "/pattern/flower" },
-    { label: "Christmas Pattern", href: "/pattern/christmas-penguin" },
+    { label: "Boo Ghost", href: "/pattern/boo-ghost" },
+    { label: "Sunflower Face", href: "/pattern/sunflower-face" },
+    { label: "Christmas Tree", href: "/pattern/christmas-tree" },
   ],
   "Popular Categories": [
     { label: "Animals", href: "/category/animals" },
