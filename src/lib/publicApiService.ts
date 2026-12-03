@@ -120,6 +120,29 @@ export async function getPatternBySlug(slug: string): Promise<PatternDetail | nu
     ? (rawPattern.related_patterns as Record<string, unknown>[]).map((r) => mapPattern(r))
     : [];
 
+  pattern.categories = Array.isArray(data.categories)
+    ? (data.categories as Record<string, unknown>[]).map((c) => ({
+        id: String(c.id || ""),
+        name: String(c.name || ""),
+        slug: String(c.slug || ""),
+      }))
+    : [];
+  pattern.collections = Array.isArray(data.collections)
+    ? (data.collections as Record<string, unknown>[]).map((c) => ({
+        id: String(c.id || ""),
+        name: String(c.name || ""),
+        slug: String(c.slug || ""),
+        title: String(c.title || c.name || ""),
+      }))
+    : [];
+  pattern.tags = Array.isArray(data.tags)
+    ? (data.tags as Record<string, unknown>[]).map((t) => ({
+        id: String(t.id || ""),
+        name: String(t.name || ""),
+        slug: String(t.slug || ""),
+      }))
+    : [];
+
   return pattern;
 }
 

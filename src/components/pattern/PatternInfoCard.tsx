@@ -71,7 +71,7 @@ export default function PatternInfoCard({ pattern, onDownloadPDF, onDownloadPNG,
           <span className="text-on-surface font-bold text-body-lg">{colorCount} Shades</span>
         </div>
         <div className="text-center">
-          <span className="block text-on-surface-variant font-label-sm uppercase tracking-wider mb-1">Time</span>
+          <span className="block text-on-surface-variant font-label-sm uppercase tracking-wider mb-1">Est. Time</span>
           <span className="text-on-surface font-bold text-body-lg">{pattern.estimatedTime || "30 min"}</span>
         </div>
       </div>

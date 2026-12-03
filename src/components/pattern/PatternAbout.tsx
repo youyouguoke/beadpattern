@@ -18,7 +18,7 @@ export default function PatternAbout({ pattern }: PatternAboutProps) {
       <h2 className="font-quicksand font-bold text-headline-md text-on-surface mb-4">About This Pattern</h2>
       <div className="text-on-surface-variant space-y-4 font-body-md">
         <p>
-          This <strong className="text-on-surface">{pattern.title}</strong> Perler bead pattern is a {pattern.difficulty?.toLowerCase()} design on a {gridSize} grid. It uses approximately {beads.toLocaleString()} beads across {colors} colors, making it a great choice for crafters who want a clear and satisfying project.
+          This <strong className="text-on-surface">{pattern.title}</strong> Perler bead pattern is {/^[aeiou]/.test(pattern.difficulty?.toLowerCase() || "") ? "an" : "a"} {pattern.difficulty?.toLowerCase()} design on a {gridSize} grid. It uses approximately {beads.toLocaleString()} beads across {colors} colors, making it a great choice for crafters who want a clear and satisfying project.
         </p>
         {category && (
           <p>
