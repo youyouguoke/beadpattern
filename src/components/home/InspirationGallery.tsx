@@ -1,24 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getPublishedPatterns, Pattern } from "@/lib/publicApiService";
 import { getPatternImage } from "@/lib/patternImage";
 
-export default function InspirationGallery() {
-  const [patterns, setPatterns] = useState<Pattern[]>([]);
-  const [previews, setPreviews] = useState<Record<string, { type: "image" | "svg"; src: string; svg?: string }>>({});
+export default function InspirationGallery({ initialPatterns }: { initialPatterns?: Pattern[] }) {
+  const [patterns, setPatterns] = useState<Pattern[]>(initialPatterns ?? []);
 
   useEffect(() => {
-    getPublishedPatterns({ limit: 24 }).then((ps) => {
-      setPatterns(ps);
-      const map: Record<string, { type: "image" | "svg"; src: string; svg?: string }> = {};
-      for (const p of ps) {
-        map[p.slug] = getPatternImage(p, { width: 400, height: 600, preferFinished: true });
-      }
-      setPreviews(map);
-    });
-  }, []);
+    if (initialPatterns && initialPatterns.length > 0) return;
+    getPublishedPatterns({ limit: 24 }).then(setPatterns);
+  }, [initialPatterns]);
+
+  const previews = useMemo(() => {
+    const map: Record<string, { type: "image" | "svg"; src: string; svg?: string }> = {};
+    for (const p of patterns) {
+      map[p.slug] = getPatternImage(p, { width: 400, height: 600, preferFinished: true });
+    }
+    return map;
+  }, [patterns]);
 
   if (!patterns.length) return null;
 
@@ -72,6 +73,9 @@ export default function InspirationGallery() {
               </div>
               <div className="p-4">
                 <h3 className="font-quicksand font-bold text-body-md text-on-surface mb-1 truncate">{img.title}</h3>
+                {img.description ? (
+                  <p className="text-body-sm text-on-surface-variant mb-2 line-clamp-2">{img.description}</p>
+                ) : null}
                 <div className="flex items-center justify-between text-label-sm text-on-surface-variant">
                   <span className="flex items-center gap-1">
                     <span className="material-symbols-outlined text-sm">grid_4x4</span> {img.gridSize}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import InspirationGallery from "@/components/home/InspirationGallery";
 import JsonLd from "@/components/seo/JsonLd";
+import { getPublishedPatterns, type Pattern } from "@/lib/publicApiService";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,35 @@ const breadcrumbSchema = {
   ],
 };
 
-export default function InspirationPage() {
+const GALLERY_CATEGORIES = [
+  "animals",
+  "nature",
+  "fantasy-mythical",
+  "food-drink",
+  "gaming",
+  "seasonal-holidays",
+  "objects-symbols",
+  "characters",
+];
+
+async function getGalleryPatterns(): Promise<Pattern[]> {
+  const seen = new Set<string>();
+  const out: Pattern[] = [];
+  const batches = await Promise.all(
+    GALLERY_CATEGORIES.map((c) => getPublishedPatterns({ category: c, limit: 5 }).catch(() => [] as Pattern[])),
+  );
+  for (const batch of batches) {
+    for (const p of batch) {
+      if (!p.coverImage || seen.has(p.slug)) continue;
+      seen.add(p.slug);
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+export default async function InspirationPage() {
+  const patterns = await getGalleryPatterns();
   return (
     <main className="min-h-screen bg-surface">
       <JsonLd data={breadcrumbSchema} />
@@ -56,7 +85,7 @@ export default function InspirationPage() {
           </p>
         </div>
       </div>
-      <InspirationGallery />
+      <InspirationGallery initialPatterns={patterns} />
     </main>
   );
 }
