@@ -48,6 +48,7 @@ export function computeStats(grid: (string | number)[][] | null) {
   let total = 0;
   for (const row of grid) {
     for (const cell of row) {
+      if (cell === null || cell === undefined || cell === '') continue;
       seen.add(typeof cell === 'string' ? cell.toLowerCase() : String(cell));
       total++;
     }

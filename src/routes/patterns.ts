@@ -189,7 +189,7 @@ async function getPatternWithDetails(db: ReturnType<typeof getDB>, slug: string)
       pattern_colors: patternColors,
       grid_data: grid,
       color_count: palette.length,
-      estimated_beads: grid ? grid.flat().length : (pattern.estimated_beads ?? 0),
+      estimated_beads: grid ? computeStats(grid).estimated_beads : (pattern.estimated_beads ?? 0),
       related_patterns: relatedPatterns.map((rp) => ({
         ...rp,
         color_palette: parseJsonField<string[] | PatternColor[] | null>(rp.color_palette as string | null, []),
