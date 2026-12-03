@@ -86,6 +86,7 @@ export interface Pattern {
   gallery_media_ids: string | null; // JSON array of media IDs
   step_media_ids: string | null; // JSON array of media IDs
   image_updated_at: string | null;
+  has_original_chart: number; // 1 = uploaded image IS the bead chart; show it as main chart instead of PatternGrid
   grid_size: string | null; // e.g. "29x29"
   grid_data: string | null; // JSON array of array of color indices or hex strings
   estimated_beads: number | null;
