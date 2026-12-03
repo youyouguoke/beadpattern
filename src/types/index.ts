@@ -127,6 +127,7 @@ export interface Pattern {
   galleryMediaIds?: string[];
   stepMediaIds?: string[];
   imageUpdatedAt?: string;
+  hasOriginalChart?: boolean;
   gridSize: string;
   gridData?: JsonGrid;
   estimatedBeads: number;

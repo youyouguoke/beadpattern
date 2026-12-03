@@ -340,6 +340,7 @@ function mapPattern(input: Record<string, unknown>): Pattern {
     status: (get("status", "status") as Pattern["status"]) ?? "draft",
     coverImage: get("coverImage", "cover_image") as string | undefined,
     finishedImage: get("finishedImage", "finished_image") as string | undefined,
+    hasOriginalChart: Boolean(get("hasOriginalChart", "has_original_chart")),
     gridSize: (get("gridSize", "grid_size") as string) ?? (get("grid", "grid") as string) ?? "",
     gridData: gridData as Pattern["gridData"],
     estimatedBeads: Number(get("estimatedBeads", "estimated_beads") ?? get("beadCount", "bead_count") ?? 0) || (gridData ? gridData.flat().filter((c) => c !== null && c !== undefined && c !== "").length : 0),
