@@ -139,6 +139,20 @@ async function getPatternWithDetails(db: ReturnType<typeof getDB>, slug: string)
     [pattern.id]
   );
 
+  const categories = await db.query<{ id: string; name: string; slug: string }>(
+    `SELECT c.id, c.name, c.slug FROM categories c
+     JOIN pattern_categories pc ON pc.category_id = c.id
+     WHERE pc.pattern_id = ?`,
+    [pattern.id]
+  );
+
+  const collections = await db.query<{ id: string; name: string; slug: string; title: string }>(
+    `SELECT c.id, c.name, c.slug, c.title FROM collections c
+     JOIN pattern_collections pc ON pc.collection_id = c.id
+     WHERE pc.pattern_id = ?`,
+    [pattern.id]
+  );
+
   const analytics = await db.queryOne<{ views: number; likes: number; shares: number; downloads: number; updated_at: string }>(
     'SELECT * FROM analytics WHERE pattern_id = ?',
     [pattern.id]
@@ -201,6 +215,8 @@ async function getPatternWithDetails(db: ReturnType<typeof getDB>, slug: string)
       grid_data: parseJsonField<Record<string, unknown> | null>(s.grid_data as string | null, null),
     })),
     tags,
+    categories,
+    collections,
     analytics,
     faqs,
     related,
