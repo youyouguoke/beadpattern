@@ -147,7 +147,7 @@ async function getPatternWithDetails(db: ReturnType<typeof getDB>, slug: string)
   );
 
   const collections = await db.query<{ id: string; name: string; slug: string; title: string }>(
-    `SELECT c.id, c.name, c.slug, c.title FROM collections c
+    `SELECT c.id, c.title AS name, c.slug, c.title FROM collections c
      JOIN pattern_collections pc ON pc.collection_id = c.id
      WHERE pc.pattern_id = ?`,
     [pattern.id]
