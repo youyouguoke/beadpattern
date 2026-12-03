@@ -25,6 +25,21 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      // Merged duplicate collections (unpublished, zero patterns) → canonical themes
+      { source: "/collection/flower-collection", destination: "/collection/flower-perler-bead-patterns", permanent: true },
+      { source: "/collection/gaming-collection", destination: "/collection/gaming-perler-bead-patterns", permanent: true },
+      { source: "/collection/kawaii-collection", destination: "/collection/kawaii-perler-bead-patterns", permanent: true },
+      { source: "/collection/nature-collection", destination: "/collection/nature-perler-bead-patterns", permanent: true },
+      { source: "/collection/rainbow-collection", destination: "/collection/rainbow-perler-bead-patterns", permanent: true },
+      { source: "/collection/retro-collection", destination: "/collection/retro-perler-bead-patterns", permanent: true },
+      { source: "/collection/valentine-collection", destination: "/collection/heart-perler-bead-patterns", permanent: true },
+      // Legacy plural URLs (pre-fix sitemap) → singular routes
+      { source: "/collections/:slug", destination: "/collection/:slug", permanent: true },
+      { source: "/categories/:slug", destination: "/category/:slug", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
