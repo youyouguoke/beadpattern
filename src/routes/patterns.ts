@@ -13,6 +13,43 @@ import type { Pattern, PatternStep, Tag, PatternColor, Color } from '../types';
 import { generatePatternPdf } from '../lib/pdf';
 import { generateSvgPattern } from '../lib/svg';
 
+function getClientFingerprint(c: Context): string {
+  const clientId = c.req.query('client_id');
+  if (clientId) return clientId;
+  const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown';
+  const ua = c.req.header('user-agent') || 'unknown';
+  return `${ip}:${ua.slice(0, 8)}`;
+}
+
+async function hasRecentPatternAction(
+  db: ReturnType<typeof getDB>,
+  patternId: string,
+  actionType: string,
+  fingerprint: string
+): Promise<boolean> {
+  const row = await db.queryOne<{ count: number }>(
+    `SELECT COUNT(*) as count FROM action_logs
+     WHERE pattern_id = ? AND action_type = ? AND fingerprint = ?
+       AND created_at > datetime('now', '-60 minutes')`,
+    [patternId, actionType, fingerprint]
+  );
+  return (row?.count ?? 0) > 0;
+}
+
+async function logPatternAction(
+  db: ReturnType<typeof getDB>,
+  patternId: string,
+  actionType: string,
+  fingerprint: string
+): Promise<void> {
+  await db.insert('action_logs', {
+    id: generateId(),
+    pattern_id: patternId,
+    action_type: actionType,
+    fingerprint,
+    created_at: new Date().toISOString(),
+  });
+}
 
 const patterns = new Hono<{ Bindings: Bindings }>();
 
@@ -612,108 +649,6 @@ patterns.delete('/:id', async (c) => {
   return c.json(success({ deleted: true }));
 });
 
-function getClientFingerprint(c: Context): string {
-  const clientId = c.req.query('client_id');
-  if (clientId) return clientId;
-  const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown';
-  const ua = c.req.header('user-agent') || 'unknown';
-  // Simple hash of IP + first 8 chars of UA
-  return `${ip}:${ua.slice(0, 8)}`;
-}
-
-async function hasRecentAction(
-  db: ReturnType<typeof getDB>,
-  patternId: string,
-  actionType: 'view' | 'like',
-  fingerprint: string,
-  windowMinutes: number
-): Promise<boolean> {
-  const row = await db.queryOne<{ count: number }>(
-    `SELECT COUNT(*) as count FROM action_logs
-     WHERE pattern_id = ? AND action_type = ? AND fingerprint = ?
-       AND datetime(created_at) > datetime('now', '-${windowMinutes} minutes')`,
-    [patternId, actionType, fingerprint]
-  );
-  return (row?.count ?? 0) > 0;
-}
-
-async function logAction(
-  db: ReturnType<typeof getDB>,
-  patternId: string,
-  actionType: 'view' | 'like' | 'download' | 'share',
-  fingerprint: string
-): Promise<void> {
-  await db.insert('action_logs', {
-    id: generateId(),
-    pattern_id: patternId,
-    action_type: actionType,
-    fingerprint,
-    created_at: new Date().toISOString(),
-  });
-}
-
-// View
-patterns.post('/:slug/view', async (c) => {
-  const db = getDB(c.env);
-  const slug = c.req.param('slug');
-  const pattern = await db.queryOne<Pattern>('SELECT id FROM patterns WHERE slug = ?', [slug]);
-  if (!pattern) throw new AppError('Pattern not found', 'PATTERN_NOT_FOUND', 404);
-
-  const fingerprint = getClientFingerprint(c);
-  if (await hasRecentAction(db, pattern.id, 'view', fingerprint, 5)) {
-    return c.json(success({ viewed: true, skipped: true }));
-  }
-  await logAction(db, pattern.id, 'view', fingerprint);
-
-  await db.execute(
-    `INSERT INTO analytics (pattern_id, views) VALUES (?, 1)
-     ON CONFLICT(pattern_id) DO UPDATE SET views = views + 1, updated_at = ?`,
-    [pattern.id, new Date().toISOString()]
-  );
-  return c.json(success({ viewed: true }));
-});
-
-// Like
-patterns.post('/:slug/like', async (c) => {
-  const db = getDB(c.env);
-  const slug = c.req.param('slug');
-  const pattern = await db.queryOne<Pattern>('SELECT id FROM patterns WHERE slug = ?', [slug]);
-  if (!pattern) throw new AppError('Pattern not found', 'PATTERN_NOT_FOUND', 404);
-
-  const fingerprint = getClientFingerprint(c);
-  const alreadyLiked = await db.queryOne<{ count: number }>(
-    `SELECT COUNT(*) as count FROM action_logs
-     WHERE pattern_id = ? AND action_type = 'like' AND fingerprint = ?`,
-    [pattern.id, fingerprint]
-  );
-  if ((alreadyLiked?.count ?? 0) > 0) {
-    return c.json(success({ liked: false, reason: 'already_liked' }));
-  }
-  await logAction(db, pattern.id, 'like', fingerprint);
-
-  await db.execute(
-    `INSERT INTO analytics (pattern_id, likes) VALUES (?, 1)
-     ON CONFLICT(pattern_id) DO UPDATE SET likes = likes + 1, updated_at = ?`,
-    [pattern.id, new Date().toISOString()]
-  );
-  return c.json(success({ liked: true }));
-});
-
-// Download analytics endpoint
-patterns.post('/:slug/download', async (c) => {
-  const db = getDB(c.env);
-  const slug = c.req.param('slug');
-  const pattern = await db.queryOne<Pattern>('SELECT id FROM patterns WHERE slug = ?', [slug]);
-  if (!pattern) throw new AppError('Pattern not found', 'PATTERN_NOT_FOUND', 404);
-
-  await db.execute(
-    `INSERT INTO analytics (pattern_id, downloads) VALUES (?, 1)
-     ON CONFLICT(pattern_id) DO UPDATE SET downloads = downloads + 1, updated_at = ?`,
-    [pattern.id, new Date().toISOString()]
-  );
-  return c.json(success({ downloaded: true }));
-});
-
 // PNG download: generate printable SVG from grid data, upload to R2, and return URL
 patterns.get('/:slug/download/png', async (c) => {
   const env = c.env;
@@ -832,6 +767,48 @@ patterns.get('/:slug/download/pdf', async (c) => {
   }));
 });
 
+// View
+patterns.post('/:slug/view', async (c) => {
+  const db = getDB(c.env);
+  const slug = c.req.param('slug');
+  const pattern = await db.queryOne<Pattern>('SELECT id FROM patterns WHERE slug = ?', [slug]);
+  if (!pattern) throw new AppError('Pattern not found', 'PATTERN_NOT_FOUND', 404);
+
+  const fingerprint = getClientFingerprint(c);
+  const counted = !(await hasRecentPatternAction(db, pattern.id, 'view', fingerprint));
+  if (counted) {
+    await logPatternAction(db, pattern.id, 'view', fingerprint);
+    await db.execute(
+      `INSERT INTO analytics (pattern_id, views) VALUES (?, 1)
+       ON CONFLICT(pattern_id) DO UPDATE SET views = views + 1, updated_at = ?`,
+      [pattern.id, new Date().toISOString()]
+    );
+  }
+
+  return c.json(success({ viewed: true, counted }));
+});
+
+// Like
+patterns.post('/:slug/like', async (c) => {
+  const db = getDB(c.env);
+  const slug = c.req.param('slug');
+  const pattern = await db.queryOne<Pattern>('SELECT id FROM patterns WHERE slug = ?', [slug]);
+  if (!pattern) throw new AppError('Pattern not found', 'PATTERN_NOT_FOUND', 404);
+
+  const fingerprint = getClientFingerprint(c);
+  const counted = !(await hasRecentPatternAction(db, pattern.id, 'like', fingerprint));
+  if (counted) {
+    await logPatternAction(db, pattern.id, 'like', fingerprint);
+    await db.execute(
+      `INSERT INTO analytics (pattern_id, likes) VALUES (?, 1)
+       ON CONFLICT(pattern_id) DO UPDATE SET likes = likes + 1, updated_at = ?`,
+      [pattern.id, new Date().toISOString()]
+    );
+  }
+
+  return c.json(success({ liked: true, counted }));
+});
+
 // Share
 patterns.post('/:slug/share', async (c) => {
   const db = getDB(c.env);
@@ -839,12 +816,39 @@ patterns.post('/:slug/share', async (c) => {
   const pattern = await db.queryOne<Pattern>('SELECT id FROM patterns WHERE slug = ?', [slug]);
   if (!pattern) throw new AppError('Pattern not found', 'PATTERN_NOT_FOUND', 404);
 
-  await db.execute(
-    `INSERT INTO analytics (pattern_id, shares) VALUES (?, 1)
-     ON CONFLICT(pattern_id) DO UPDATE SET shares = shares + 1, updated_at = ?`,
-    [pattern.id, new Date().toISOString()]
-  );
-  return c.json(success({ shared: true }));
+  const fingerprint = getClientFingerprint(c);
+  const counted = !(await hasRecentPatternAction(db, pattern.id, 'share', fingerprint));
+  if (counted) {
+    await logPatternAction(db, pattern.id, 'share', fingerprint);
+    await db.execute(
+      `INSERT INTO analytics (pattern_id, shares) VALUES (?, 1)
+       ON CONFLICT(pattern_id) DO UPDATE SET shares = shares + 1, updated_at = ?`,
+      [pattern.id, new Date().toISOString()]
+    );
+  }
+
+  return c.json(success({ shared: true, counted }));
+});
+
+// Download analytics (separate from signed URL generation above)
+patterns.post('/:slug/download', async (c) => {
+  const db = getDB(c.env);
+  const slug = c.req.param('slug');
+  const pattern = await db.queryOne<Pattern>('SELECT id FROM patterns WHERE slug = ?', [slug]);
+  if (!pattern) throw new AppError('Pattern not found', 'PATTERN_NOT_FOUND', 404);
+
+  const fingerprint = getClientFingerprint(c);
+  const counted = !(await hasRecentPatternAction(db, pattern.id, 'download', fingerprint));
+  if (counted) {
+    await logPatternAction(db, pattern.id, 'download', fingerprint);
+    await db.execute(
+      `INSERT INTO analytics (pattern_id, downloads) VALUES (?, 1)
+       ON CONFLICT(pattern_id) DO UPDATE SET downloads = downloads + 1, updated_at = ?`,
+      [pattern.id, new Date().toISOString()]
+    );
+  }
+
+  return c.json(success({ downloaded: true, counted }));
 });
 
 export default patterns;

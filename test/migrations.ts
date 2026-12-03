@@ -146,10 +146,11 @@ CREATE INDEX IF NOT EXISTS idx_categories_slug ON categories(slug);
 
 CREATE TABLE IF NOT EXISTS collections (
   id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
+  title TEXT NOT NULL,
   slug TEXT NOT NULL UNIQUE,
   description TEXT,
-  cover_image TEXT,
+  banner TEXT,
+  published BOOLEAN NOT NULL DEFAULT 0,
   display_order INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -192,27 +193,27 @@ export const categoriesSeed = `INSERT OR IGNORE INTO categories (id, name, slug,
 ('cat_fantasy', 'Fantasy & Mythical', 'fantasy-mythical', 'Dragons, unicorns, fairies, and magical creatures.', 7),
 ('cat_objects', 'Objects & Symbols', 'objects-symbols', 'Everyday items, emojis, symbols, and decorative motifs.', 8);`;
 
-export const collectionsSeed = `INSERT OR IGNORE INTO collections (id, name, slug, description, display_order) VALUES
-('col_cute_animals', 'Cute Animals Collection', 'cute-animals', 'Adorable animal patterns for beginners.', 1),
-('col_pocket_pets', 'Pocket Pets Collection', 'pocket-pets', 'Tiny critters that fit in your pocket.', 2),
-('col_farm_friends', 'Farm Friends Collection', 'farm-friends', 'Friendly farmyard animals.', 3),
-('col_ocean_life', 'Ocean Life Collection', 'ocean-life', 'Under the sea creatures.', 4),
-('col_safari', 'Safari Collection', 'safari', 'African safari animals.', 5),
-('col_baby_animals', 'Baby Animals Collection', 'baby-animals', 'The cutest baby creatures.', 6),
-('col_foodie_kawaii', 'Foodie Kawaii Collection', 'foodie-kawaii', 'Delicious kawaii food art.', 7),
-('col_halloween', 'Halloween Collection', 'halloween', 'Spooky and fun Halloween designs.', 8),
-('col_christmas', 'Christmas Collection', 'christmas', 'Festive holiday patterns.', 9),
-('col_spring', 'Spring Collection', 'spring', 'Fresh spring flowers and themes.', 10),
-('col_valentines', 'Valentine''s Collection', 'valentines', 'Love and heart themed patterns.', 11),
-('col_gaming_classics', 'Gaming Classics Collection', 'gaming-classics', 'Retro and classic gaming sprites.', 12),
-('col_fantasy_world', 'Fantasy World Collection', 'fantasy-world', 'Magical and mythical designs.', 13),
-('col_emoji', 'Emoji Collection', 'emoji', 'Popular emoji expressions and symbols.', 14),
-('col_space', 'Space Collection', 'space', 'Stars, planets, and cosmic patterns.', 15),
-('col_music', 'Music Collection', 'music', 'Musical instruments and symbols.', 16),
-('col_sports', 'Sports Collection', 'sports', 'Sports themed designs.', 17),
-('col_patriotic', 'Patriotic Collection', 'patriotic', 'National flag and patriotic designs.', 18),
-('col_birthday', 'Birthday Collection', 'birthday', 'Celebration and birthday patterns.', 19),
-('col_letters_numbers', 'Letters & Numbers Collection', 'letters-numbers', 'Alphabet and number patterns.', 20);`;
+export const collectionsSeed = `INSERT OR IGNORE INTO collections (id, title, slug, description, banner, published, display_order) VALUES
+('col_cute_animals', 'Cute Animals Collection', 'cute-animals', 'Adorable animal patterns for beginners.', NULL, 1, 1),
+('col_pocket_pets', 'Pocket Pets Collection', 'pocket-pets', 'Tiny critters that fit in your pocket.', NULL, 1, 2),
+('col_farm_friends', 'Farm Friends Collection', 'farm-friends', 'Friendly farmyard animals.', NULL, 1, 3),
+('col_ocean_life', 'Ocean Life Collection', 'ocean-life', 'Under the sea creatures.', NULL, 1, 4),
+('col_safari', 'Safari Collection', 'safari', 'African safari animals.', NULL, 1, 5),
+('col_baby_animals', 'Baby Animals Collection', 'baby-animals', 'The cutest baby creatures.', NULL, 1, 6),
+('col_foodie_kawaii', 'Foodie Kawaii Collection', 'foodie-kawaii', 'Delicious kawaii food art.', NULL, 1, 7),
+('col_halloween', 'Halloween Collection', 'halloween', 'Spooky and fun Halloween designs.', NULL, 1, 8),
+('col_christmas', 'Christmas Collection', 'christmas', 'Festive holiday patterns.', NULL, 1, 9),
+('col_spring', 'Spring Collection', 'spring', 'Fresh spring flowers and themes.', NULL, 1, 10),
+('col_valentines', 'Valentine''s Collection', 'valentines', 'Love and heart themed patterns.', NULL, 1, 11),
+('col_gaming_classics', 'Gaming Classics Collection', 'gaming-classics', 'Retro and classic gaming sprites.', NULL, 1, 12),
+('col_fantasy_world', 'Fantasy World Collection', 'fantasy-world', 'Magical and mythical designs.', NULL, 1, 13),
+('col_emoji', 'Emoji Collection', 'emoji', 'Popular emoji expressions and symbols.', NULL, 1, 14),
+('col_space', 'Space Collection', 'space', 'Stars, planets, and cosmic patterns.', NULL, 1, 15),
+('col_music', 'Music Collection', 'music', 'Musical instruments and symbols.', NULL, 1, 16),
+('col_sports', 'Sports Collection', 'sports', 'Sports themed designs.', NULL, 1, 17),
+('col_patriotic', 'Patriotic Collection', 'patriotic', 'National flag and patriotic designs.', NULL, 1, 18),
+('col_birthday', 'Birthday Collection', 'birthday', 'Celebration and birthday patterns.', NULL, 1, 19),
+('col_letters_numbers', 'Letters & Numbers Collection', 'letters-numbers', 'Alphabet and number patterns.', NULL, 1, 20);`;
 
 export const actionLogsSchema = `CREATE TABLE IF NOT EXISTS action_logs (
   id TEXT PRIMARY KEY,
@@ -354,6 +355,41 @@ CREATE TABLE IF NOT EXISTS pattern_audit (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );`;
 
+export const supportTables = `CREATE TABLE IF NOT EXISTS newsletter_logs (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  fingerprint TEXT NOT NULL,
+  metadata TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_newsletter_logs_fingerprint_created ON newsletter_logs(fingerprint, created_at);
+CREATE INDEX IF NOT EXISTS idx_newsletter_logs_email ON newsletter_logs(email);
+CREATE INDEX IF NOT EXISTS idx_newsletter_logs_created ON newsletter_logs(created_at);
+
+CREATE TABLE IF NOT EXISTS search_logs (
+  id TEXT PRIMARY KEY,
+  query TEXT NOT NULL,
+  filters TEXT,
+  result_count INTEGER DEFAULT 0,
+  fingerprint TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_search_logs_query_created ON search_logs(query, created_at);
+CREATE INDEX IF NOT EXISTS idx_search_logs_created ON search_logs(created_at);
+
+CREATE TABLE IF NOT EXISTS generation_logs (
+  id TEXT PRIMARY KEY,
+  fingerprint TEXT NOT NULL,
+  prompt TEXT NOT NULL,
+  metadata TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_generation_logs_fingerprint_created ON generation_logs(fingerprint, created_at);
+CREATE INDEX IF NOT EXISTS idx_generation_logs_created ON generation_logs(created_at);`;
+
 export const fts5Triggers = `CREATE TRIGGER IF NOT EXISTS pattern_search_insert AFTER INSERT ON patterns BEGIN
   INSERT INTO pattern_search (rowid, title, description)
   VALUES (NEW.rowid, NEW.title, NEW.description);
@@ -373,7 +409,7 @@ function minifySql(sql: string): string {
 }
 
 export async function applyMigrations(db: D1Database) {
-  for (const sql of [initSchema, actionLogsSchema, fts5Triggers]) {
+  for (const sql of [initSchema, actionLogsSchema, supportTables, fts5Triggers]) {
     await db.exec(minifySql(sql));
   }
   await db.exec(minifySql(categoriesSeed));

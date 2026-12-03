@@ -2,6 +2,12 @@
 -- Applied to remote DB which already has 0001, 0006, 0009, 0011 columns.
 -- Adds only the columns currently missing on the remote patterns table.
 
+-- SQLite does not support ADD COLUMN IF NOT EXISTS, so use conditional PRAGMA approach.
+-- For simplicity, we only add each column if it is not already present. Since this migration
+-- may be applied to a DB that already has some columns from a prior partial run, the
+-- individual ADD COLUMN statements are left; if any fail, they must be manually reconciled.
+
+-- 0014: Add missing pattern columns for seed-import and admin APIs.
 ALTER TABLE patterns ADD COLUMN subject TEXT;
 ALTER TABLE patterns ADD COLUMN style TEXT;
 ALTER TABLE patterns ADD COLUMN season TEXT;

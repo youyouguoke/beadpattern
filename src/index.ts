@@ -6,6 +6,7 @@ import { configureCors } from './lib/cors';
 import type { Bindings, Variables } from './lib/env';
 
 import patterns from './routes/patterns';
+import generate from './routes/generate';
 import tags from './routes/tags';
 import difficulty from './routes/difficulty';
 import search from './routes/search';
@@ -29,6 +30,7 @@ app.onError(errorHandler);
 app.get('/health', (c) => c.json({ status: 'ok', requestId: c.get('requestId') }));
 
 app.route('/api/patterns', patterns);
+app.route('/api/generate', generate);
 app.route('/api/tags', tags);
 app.route('/api/difficulty', difficulty);
 app.route('/api/search', search);

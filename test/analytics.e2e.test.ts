@@ -56,6 +56,7 @@ describe('Analytics API', () => {
     await recordAction('view', 'client-A');
     await recordAction('view', 'client-A');
     await recordAction('view', 'client-B');
+    await recordAction('view', 'client-B');
 
     const res = await app.fetch(new Request(`${baseUrl}/patterns/${slug}`), env);
     const body = (await res.json()) as { success: boolean; data: { analytics: { views: number } } };
@@ -64,12 +65,14 @@ describe('Analytics API', () => {
 
   it('increments download counter', async () => {
     await recordAction('download', 'client-D');
+    await recordAction('download', 'client-D');
     const res = await app.fetch(new Request(`${baseUrl}/patterns/${slug}`), env);
     const body = (await res.json()) as { success: boolean; data: { analytics: { downloads: number } } };
     expect(body.data.analytics.downloads).toBe(1);
   });
 
   it('increments share counter', async () => {
+    await recordAction('share', 'client-S');
     await recordAction('share', 'client-S');
     const res = await app.fetch(new Request(`${baseUrl}/patterns/${slug}`), env);
     const body = (await res.json()) as { success: boolean; data: { analytics: { shares: number } } };

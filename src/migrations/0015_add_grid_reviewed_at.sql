@@ -1,2 +1,2 @@
--- 0015: Add grid_reviewed_at column to patterns
-ALTER TABLE patterns ADD COLUMN grid_reviewed_at TEXT;
+-- 0015: Add grid_reviewed_at column to patterns (now already added in 0014, kept as no-op for historical tracking)
+-- This file intentionally left blank.
