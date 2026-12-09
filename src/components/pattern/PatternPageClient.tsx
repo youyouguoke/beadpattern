@@ -61,11 +61,7 @@ export default function PatternPageClient({
   };
 
   const handleDownloadPNG = () => {
-    // chart 模式：原图即图纸，直接下载用户上传的原图，不走后端渲染
-    if (pattern.hasOriginalChart) {
-      downloadOriginalImage();
-      return;
-    }
+    // chart 模式下后端直接返回用户上传的原图；其余页面返回按豆格生成的图纸
     downloadPng(slug, selectedSize).catch(downloadOriginalImage);
   };
 
