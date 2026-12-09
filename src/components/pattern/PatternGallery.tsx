@@ -30,7 +30,6 @@ export default function PatternGallery({ pattern, finishedImage, chartMode = fal
 
     const chartImage = (pixelated: boolean) => (
       <img
-        data-print-finished
         className="w-full h-auto block object-contain"
         style={pixelated ? { imageRendering: "pixelated" } : undefined}
         alt={`${pattern.title} perler bead chart, ${cols} by ${rows} grid`}
@@ -123,7 +122,7 @@ export default function PatternGallery({ pattern, finishedImage, chartMode = fal
   }
 
   return (
-    <div className="rounded-[24px] overflow-hidden shadow-2xl relative group bg-surface-container-low">
+    <div className="rounded-[24px] overflow-hidden shadow-2xl relative bg-white border border-outline-variant/20">
       <div className="absolute top-4 left-4 z-10">
         <span className="bg-secondary-container text-on-secondary-container px-4 py-1 rounded-full font-label-sm shadow-sm">
           Featured Design
@@ -132,13 +131,12 @@ export default function PatternGallery({ pattern, finishedImage, chartMode = fal
 
       {finishedImage?.type === "svg" ? (
         <div
-          className="w-full h-full min-h-[400px] md:min-h-[560px] flex items-center justify-center p-6"
+          className="w-full flex items-center justify-center p-6"
           dangerouslySetInnerHTML={{ __html: finishedImage.svg || "" }}
         />
       ) : (
         <img
-          data-print-finished
-          className="w-full h-full min-h-[400px] md:min-h-[560px] object-cover transition-transform duration-700 group-hover:scale-105"
+          className="w-full h-auto block object-contain"
           alt={`Finished perler bead ${pattern.title}`}
           src={src}
         />

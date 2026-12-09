@@ -14,7 +14,6 @@ import ShareCard from "./ShareCard";
 import RelatedPatterns from "./RelatedPatterns";
 import PatternInternalLinks from "./PatternInternalLinks";
 import { downloadPng, downloadPdf } from "@/lib/downloads";
-import { renderBeadGrid } from "@/lib/patternImage";
 
 interface PatternPageClientProps {
   slug: string;
@@ -31,19 +30,7 @@ export default function PatternPageClient({
   relatedImages,
   finishedImage,
 }: PatternPageClientProps) {
-  const [pdfFallback, setPdfFallback] = useState(false);
   const [selectedSize, setSelectedSize] = useState(1);
-
-  const paletteHex = (pattern.colorPalette || []).map((c) => c.hex);
-  const patternGrid = pattern.gridData
-    ? renderBeadGrid(pattern.gridData, paletteHex, {
-        width: 560 * selectedSize,
-        height: 560 * selectedSize,
-        showGrid: true,
-        gap: 1,
-        beadRadius: 2,
-      })
-    : null;
 
   const handleDownloadPNG = () => {
     downloadPng(slug, selectedSize).catch(() => {
@@ -77,24 +64,7 @@ export default function PatternPageClient({
   };
 
   const handleDownloadPDF = () => {
-    downloadPdf(slug, selectedSize).catch(() => setPdfFallback(true));
-  };
-
-  const handleFallbackPDF = () => {
-    setPdfFallback(false);
-    if (typeof window === "undefined") return;
-    Promise.all([import("jspdf"), import("html2canvas")])
-      .then(([{ default: jsPDF }, { default: html2canvas }]) => {
-        const printRef = document.querySelector("[data-print-root]") as HTMLDivElement | null;
-        if (!printRef) return;
-        return html2canvas(printRef, { scale: 2, useCORS: true, backgroundColor: "#ffffff" }).then((canvas) => {
-          const imgData = canvas.toDataURL("image/png");
-          const pdf = new jsPDF({ orientation: "portrait", unit: "px", format: [canvas.width / 2, canvas.height / 2] });
-          pdf.addImage(imgData, "PNG", 0, 0, canvas.width / 2, canvas.height / 2);
-          pdf.save(`${pattern.title.replace(/\s+/g, "-").toLowerCase()}.pdf`);
-        });
-      })
-      .catch(() => null);
+    downloadPdf(slug, selectedSize).catch(() => null);
   };
 
   const makerTipsCard = (
@@ -137,15 +107,15 @@ export default function PatternPageClient({
 
   return (
     <div className="space-y-12">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 items-start">
+        <div className="space-y-6 min-w-0">
           <PatternGallery pattern={pattern} finishedImage={finishedImage} chartMode={pattern.hasOriginalChart} />
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           <PatternInfoCard
             pattern={pattern}
-            onDownloadPDF={pdfFallback ? handleFallbackPDF : handleDownloadPDF}
+            onDownloadPDF={handleDownloadPDF}
             onDownloadPNG={handleDownloadPNG}
             selectedSize={selectedSize}
             onSelectSize={setSelectedSize}
@@ -179,56 +149,6 @@ export default function PatternPageClient({
         <GenerateSimilar title={pattern.title} />
         <ShareCard pattern={pattern} />
         <RelatedPatterns patterns={related} images={relatedImages} />
-      </div>
-
-      <div
-        data-print-root
-        className="bg-white p-8 w-[800px]"
-        style={{ position: "fixed", top: 0, left: "-9999px", zIndex: -1 }}
-      >
-        <div className="text-center mb-6">
-          <div className="text-2xl font-bold text-primary mb-2">{pattern.title}</div>
-          <p className="text-gray-600">
-            {pattern.difficulty} • {pattern.gridSize} • {(pattern.estimatedBeads ?? 0).toLocaleString()} beads
-          </p>
-        </div>
-        <div className="flex justify-center mb-6">
-          {patternGrid ? (
-            <div dangerouslySetInnerHTML={{ __html: patternGrid.svg }} />
-          ) : (
-            <img
-              src={pattern.finishedImage || pattern.coverImage}
-              alt={pattern.title}
-              className="max-w-md rounded-xl"
-              crossOrigin="anonymous"
-            />
-          )}
-        </div>
-        <div className="mb-6">
-          <h2 className="text-lg font-bold mb-3">Color Chart</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {pattern.colorPalette?.map((c, i) => (
-              <div key={c.hex + i} className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded border" style={{ backgroundColor: c.hex }} />
-                <div className="text-sm">
-                  <p className="font-semibold">{c.name || `Color ${i + 1}`}</p>
-                  <p className="text-gray-600">{c.code || c.hex} • {c.count} beads</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <h2 className="text-lg font-bold mb-3">Step-by-Step Guide</h2>
-          <ol className="list-decimal list-inside space-y-2">
-            {pattern.steps?.map((step, i) => (
-              <li key={i} className="text-gray-600">{step.description}</li>
-            ))}
-          </ol>
-        </div>
-        <div className="mt-8 text-center text-xs text-gray-500">
-          Generated by BeadPatternAI • beadpatternai.com
-        </div>
       </div>
     </div>
   );

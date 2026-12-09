@@ -87,13 +87,13 @@ export default function PatternInfoCard({ pattern, onDownloadPDF, onDownloadPNG,
           onClick={onDownloadPNG}
           className="bg-surface border-2 border-primary text-primary px-6 py-3 rounded-full font-label-md font-bold flex items-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95"
         >
-          <span className="material-symbols-outlined">print</span> Print
+          <span className="material-symbols-outlined">image</span> Download PNG
         </button>
         <SaveButton patternSlug={pattern.slug} variant="icon" />
       </div>
 
       <div className="space-y-3 pt-2">
-        <p className="font-label-sm text-on-surface">Print Size</p>
+        <p className="font-label-sm text-on-surface">Download Size</p>
         <div className="grid grid-cols-3 gap-2">
           {SIZES.map((s) => {
             const active = selectedSize === s.scale;
