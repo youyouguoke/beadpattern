@@ -5,7 +5,6 @@ import type { Pattern, PatternDetail as PatternDetailType } from "@/types";
 import PatternGallery from "./PatternGallery";
 import PatternInfoCard from "./PatternInfoCard";
 import PatternGrid from "./PatternGrid";
-import PatternColorKey from "./PatternColorKey";
 import PatternAbout from "./PatternAbout";
 import PatternSteps from "./PatternSteps";
 import PatternFaq from "./PatternFaq";
@@ -74,44 +73,6 @@ export default function PatternPageClient({
     downloadPdf(slug, selectedSize).catch(() => null);
   };
 
-  const makerTipsCard = (
-    <div className="bg-surface-container-lowest rounded-[24px] p-6 shadow-sm border border-outline-variant/20">
-      <h2 className="font-quicksand font-bold text-headline-md text-on-surface mb-6">Maker Tips</h2>
-      <div className="space-y-6">
-        {[
-          {
-            icon: "iron",
-            title: "Ironing Instructions",
-            body: "Use medium heat and parchment paper. Iron in circular motions for 20-30 seconds.",
-            color: "bg-primary-container text-on-primary-container",
-          },
-          {
-            icon: "inventory_2",
-            title: "Bead Storage",
-            body: "Sort colors beforehand to save time and avoid mistakes during assembly.",
-            color: "bg-secondary-container text-on-secondary-container",
-          },
-          {
-            icon: "frame_inspect",
-            title: "Framing Your Work",
-            body: "This design fits perfectly in a standard shadow box frame for display.",
-            color: "bg-tertiary-fixed text-on-tertiary-fixed",
-          },
-        ].map((tip) => (
-          <div key={tip.title} className="flex gap-4">
-            <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${tip.color}`}>
-              <span className="material-symbols-outlined">{tip.icon}</span>
-            </div>
-            <div>
-              <h4 className="font-bold text-on-surface">{tip.title}</h4>
-              <p className="text-body-sm text-on-surface-variant">{tip.body}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
   return (
     <div className="space-y-12">
       <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 items-start">
@@ -127,24 +88,12 @@ export default function PatternPageClient({
             selectedSize={selectedSize}
             onSelectSize={setSelectedSize}
           />
-          {pattern.hasOriginalChart && (
-            <>
-              <PatternColorKey pattern={pattern} />
-              {makerTipsCard}
-            </>
-          )}
         </div>
       </div>
 
       {!pattern.hasOriginalChart && (
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          <div className="lg:col-span-2">
-            <PatternGrid pattern={pattern} />
-          </div>
-          <div className="space-y-6">
-            <PatternColorKey pattern={pattern} />
-            {makerTipsCard}
-          </div>
+        <section>
+          <PatternGrid pattern={pattern} />
         </section>
       )}
 
