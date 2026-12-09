@@ -92,8 +92,9 @@ export default function PatternInfoCard({ pattern, onDownloadPDF, onDownloadPNG,
         <SaveButton patternSlug={pattern.slug} variant="icon" />
       </div>
 
-      <div className="space-y-3 pt-2">
-        <p className="font-label-sm text-on-surface">Download Size</p>
+      {!pattern.hasOriginalChart && (
+        <div className="space-y-3 pt-2">
+          <p className="font-label-sm text-on-surface">Download Size</p>
         <div className="grid grid-cols-3 gap-2">
           {SIZES.map((s) => {
             const active = selectedSize === s.scale;
@@ -112,7 +113,8 @@ export default function PatternInfoCard({ pattern, onDownloadPDF, onDownloadPNG,
             );
           })}
         </div>
-      </div>
+        </div>
+      )}
 
       <div className="space-y-3">
         <p className="font-label-sm text-on-surface">Palette ({colorCount} colors)</p>

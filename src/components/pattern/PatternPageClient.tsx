@@ -32,35 +32,42 @@ export default function PatternPageClient({
 }: PatternPageClientProps) {
   const [selectedSize, setSelectedSize] = useState(1);
 
-  const handleDownloadPNG = () => {
-    downloadPng(slug, selectedSize).catch(() => {
-      const img = finishedImage?.type === "image"
-        ? pattern.finishedImage || pattern.coverImage
-        : finishedImage?.src;
-      if (!img) return;
-      if (img.startsWith("data:image/svg+xml")) {
+  const downloadOriginalImage = () => {
+    const img = finishedImage?.type === "image"
+      ? finishedImage.src || pattern.finishedImage || pattern.coverImage
+      : pattern.finishedImage || pattern.coverImage;
+    if (!img) return;
+    if (img.startsWith("data:image/svg+xml")) {
+      const link = document.createElement("a");
+      link.href = img;
+      link.download = `${pattern.title.replace(/\s+/g, "-").toLowerCase()}.svg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+    fetch(img, { mode: "cors", credentials: "omit" })
+      .then((res) => res.blob())
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.href = img;
-        link.download = `${pattern.title.replace(/\s+/g, "-").toLowerCase()}.svg`;
+        link.href = url;
+        link.download = `${pattern.title.replace(/\s+/g, "-").toLowerCase()}.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        return;
-      }
-      fetch(img, { mode: "cors", credentials: "omit" })
-        .then((res) => res.blob())
-        .then((blob) => {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = `${pattern.title.replace(/\s+/g, "-").toLowerCase()}.png`;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        })
-        .catch(() => window.open(img, "_blank"));
-    });
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      })
+      .catch(() => window.open(img, "_blank"));
+  };
+
+  const handleDownloadPNG = () => {
+    // chart 模式：原图即图纸，直接下载用户上传的原图，不走后端渲染
+    if (pattern.hasOriginalChart) {
+      downloadOriginalImage();
+      return;
+    }
+    downloadPng(slug, selectedSize).catch(downloadOriginalImage);
   };
 
   const handleDownloadPDF = () => {
