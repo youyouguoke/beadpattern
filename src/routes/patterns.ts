@@ -673,11 +673,42 @@ patterns.get('/:slug/download/png', async (c) => {
   const db = getDB(env);
   const slug = c.req.param('slug');
   const scale = Math.min(5, Math.max(1, Math.floor(Number(c.req.query('scale') ?? 1))));
+  const wantDownload = c.req.query('download') === '1';
   const pattern = await db.queryOne<Pattern>(
-    'SELECT id, title, description, grid_data, color_palette, color_count, estimated_beads, grid_size FROM patterns WHERE slug = ?',
+    'SELECT id, title, description, grid_data, color_palette, color_count, estimated_beads, grid_size, has_original_chart FROM patterns WHERE slug = ?',
     [slug]
   );
   if (!pattern) throw new AppError('Pattern not found', 'PATTERN_NOT_FOUND', 404);
+
+  const recordDownload = () => db.execute(
+    `INSERT INTO analytics (pattern_id, downloads) VALUES (?, 1)
+     ON CONFLICT(pattern_id) DO UPDATE SET downloads = downloads + 1, updated_at = ?`,
+    [pattern.id, new Date().toISOString()]
+  );
+
+  // chart 模式：原图即图纸，直接提供用户上传的原图
+  if ((pattern as { has_original_chart?: number }).has_original_chart) {
+    const origKey = `covers/${slug}.png`;
+    try {
+      const obj = await env.R2.get(origKey);
+      if (obj) {
+        await recordDownload();
+        const filename = `${pattern.title.replace(/\s+/g, '-').toLowerCase()}.png`;
+        if (wantDownload) {
+          return new Response(obj.body, {
+            headers: {
+              'Content-Type': 'image/png',
+              'Content-Disposition': `attachment; filename="${filename}"`,
+            },
+          });
+        }
+        const url = env.R2_PUBLIC_URL ? `${env.R2_PUBLIC_URL}/${origKey}` : `/media/${origKey}`;
+        return c.json(success({ url, filename, content_type: 'image/png' }));
+      }
+    } catch {
+      // fall through to generated SVG
+    }
+  }
 
   const key = `patterns/${slug}/pattern-${scale}x.svg`;
   let svgUrl: string | undefined;
@@ -710,11 +741,19 @@ patterns.get('/:slug/download/png', async (c) => {
     svgUrl = env.R2_PUBLIC_URL ? `${env.R2_PUBLIC_URL}/${key}` : `/media/${key}`;
   }
 
-  await db.execute(
-    `INSERT INTO analytics (pattern_id, downloads) VALUES (?, 1)
-     ON CONFLICT(pattern_id) DO UPDATE SET downloads = downloads + 1, updated_at = ?`,
-    [pattern.id, new Date().toISOString()]
-  );
+  await recordDownload();
+
+  if (wantDownload) {
+    const obj = await env.R2.get(key);
+    if (obj) {
+      return new Response(obj.body, {
+        headers: {
+          'Content-Type': 'image/svg+xml',
+          'Content-Disposition': `attachment; filename="${pattern.title.replace(/\s+/g, '-').toLowerCase()}-${scale}x.svg"`,
+        },
+      });
+    }
+  }
 
   return c.json(success({
     url: svgUrl,
@@ -775,6 +814,18 @@ patterns.get('/:slug/download/pdf', async (c) => {
      ON CONFLICT(pattern_id) DO UPDATE SET downloads = downloads + 1, updated_at = ?`,
     [pattern.id, new Date().toISOString()]
   );
+
+  if (c.req.query('download') === '1') {
+    const obj = await env.R2.get(key);
+    if (obj) {
+      return new Response(obj.body, {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="${pattern.title.replace(/\s+/g, '-').toLowerCase()}-${scale}x.pdf"`,
+        },
+      });
+    }
+  }
 
   return c.json(success({
     url: pdfUrl,

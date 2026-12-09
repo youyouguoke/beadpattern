@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS patterns (
   image_updated_at TEXT,
   grid_size TEXT,
   estimated_beads INTEGER,
+  has_original_chart INTEGER NOT NULL DEFAULT 0,
   color_count INTEGER,
   color_palette TEXT,
   grid_data TEXT,
