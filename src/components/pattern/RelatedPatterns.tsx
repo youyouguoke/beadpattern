@@ -28,7 +28,7 @@ export default function RelatedPatterns({ patterns, images }: RelatedPatternsPro
                 {images[p.slug]?.type === "svg" ? (
                   <div className="w-full h-full" dangerouslySetInnerHTML={{ __html: images[p.slug]!.svg || "" }} />
                 ) : images[p.slug]?.type === "image" ? (
-                  <img className="w-full h-full object-cover" alt={p.title} src={images[p.slug]!.src} />
+                  <img className={`w-full h-full ${p.hasOriginalChart ? "object-contain" : "object-cover"}`} alt={p.title} src={images[p.slug]!.src} />
                 ) : (
                   <div className="w-full h-full bg-surface-container-low" />
                 )}
