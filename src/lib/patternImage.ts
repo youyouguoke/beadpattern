@@ -133,11 +133,19 @@ export function getPatternImage(
     grid?: string;
     gridSize?: string;
     gridData?: BeadGrid | string | null;
+    hasOriginalChart?: boolean;
   },
   opts?: { width?: number; height?: number; preferFinished?: boolean; preferGrid?: boolean }
 ): { type: "image" | "svg"; src: string; svg?: string } {
   const isRealImage = (src?: string | null) =>
     src && !src.includes("placehold.co") && !src.startsWith("data:image/svg+xml");
+  // chart 模式：用户上传的原图即图纸，列表/相关推荐一律直接用原图
+  if (pattern.hasOriginalChart) {
+    const orig = pattern.coverImage || pattern.cover_image || pattern.finishedImage || pattern.finished || pattern.img;
+    if (isRealImage(orig)) {
+      return { type: "image", src: bustCache(orig!) };
+    }
+  }
   if (!opts?.preferGrid) {
     const finishedSrc = pattern.coverImage || pattern.cover_image || pattern.finished || pattern.img;
     if (opts?.preferFinished && isRealImage(finishedSrc)) {

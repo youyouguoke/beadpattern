@@ -306,7 +306,7 @@ export default function PatternArchive({ searchQuery = "", collectionSlug = "", 
                   {images[p.slug]?.type === "svg" ? (
                     <div className="w-full h-full p-4" dangerouslySetInnerHTML={{ __html: images[p.slug]!.svg || "" }} />
                   ) : images[p.slug]?.type === "image" ? (
-                    <img className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={p.title} src={images[p.slug]!.src} />
+                    <img className={`w-full h-full ${p.hasOriginalChart ? "object-contain" : "object-cover group-hover:scale-105"} transition-transform duration-500`} alt={p.title} src={images[p.slug]!.src} />
                   ) : (
                     <div className="w-full h-full bg-surface-container" />
                   )}
