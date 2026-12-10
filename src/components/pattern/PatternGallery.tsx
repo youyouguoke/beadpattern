@@ -10,10 +10,6 @@ interface PatternGalleryProps {
   chartMode?: boolean;
 }
 
-const ROW_LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-/** blank margin cells around the design in the source image (not counted in rulers) */
-const CHART_MARGIN = 1;
-
 export default function PatternGallery({ pattern, finishedImage, chartMode = false }: PatternGalleryProps) {
   const [fullscreen, setFullscreen] = useState(false);
   const src = finishedImage?.type === "image"
@@ -23,10 +19,6 @@ export default function PatternGallery({ pattern, finishedImage, chartMode = fal
   if (chartMode) {
     const cols = pattern.gridData?.[0]?.length ?? 32;
     const rows = pattern.gridData?.length ?? 32;
-    const cellPct = 100 / (cols + CHART_MARGIN * 2);
-    const colNumbers = Array.from({ length: cols }, (_, i) => i + 1);
-    const rowLabels = ROW_LABELS.slice(0, rows).split("");
-    const labelCls = "flex items-center justify-center text-[10px] text-on-surface-variant font-label-sm select-none";
 
     const chartImage = (pixelated: boolean) => (
       <img
@@ -52,31 +44,7 @@ export default function PatternGallery({ pattern, finishedImage, chartMode = fal
             className="block w-full cursor-zoom-in"
             aria-label={`Enlarge ${pattern.title} bead chart`}
           >
-            <div className="flex">
-              {/* row labels: margin + rows + margin */}
-              <div className="flex flex-col w-7 flex-shrink-0 self-stretch pt-5">
-                <div style={{ height: `${cellPct}%` }} />
-                {rowLabels.map((l, i) => (
-                  <div key={i} className={labelCls} style={{ height: `${cellPct}%` }}>
-                    {l}
-                  </div>
-                ))}
-                <div style={{ height: `${cellPct}%` }} />
-              </div>
-              <div className="flex-1 min-w-0">
-                {/* column numbers: margin + cols + margin */}
-                <div className="flex h-5">
-                  <div style={{ width: `${cellPct}%` }} />
-                  {colNumbers.map((n) => (
-                    <div key={n} className={labelCls} style={{ width: `${cellPct}%` }}>
-                      {n}
-                    </div>
-                  ))}
-                  <div style={{ width: `${cellPct}%` }} />
-                </div>
-                {chartImage(false)}
-              </div>
-            </div>
+            {chartImage(false)}
           </button>
 
           <div className="absolute bottom-4 right-4 z-10 pointer-events-none flex gap-2">
