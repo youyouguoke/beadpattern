@@ -173,7 +173,7 @@ async function getPatternWithDetails(db: ReturnType<typeof getDB>, slug: string)
   const relatedIds = related.map((r) => r.related_pattern_id).filter(Boolean);
   const relatedPatterns = relatedIds.length > 0
     ? await db.query<Pattern>(
-        `SELECT id, slug, title, description, difficulty, status, cover_image, grid_size, color_palette, estimated_beads, color_count, created_at, updated_at
+        `SELECT id, slug, title, description, difficulty, status, cover_image, has_original_chart, grid_size, color_palette, estimated_beads, color_count, created_at, updated_at
          FROM patterns WHERE id IN (${relatedIds.map(() => '?').join(',')})`,
         relatedIds
       )
