@@ -34,6 +34,7 @@ recommend.get('/:slug', zValidator('param', z.object({ slug: z.string().min(1) }
     title: string;
     cover_image: string | null;
     has_original_chart: number;
+    image_updated_at: string | null;
     difficulty: string;
     grid_size: string | null;
     color_count: number;
@@ -49,7 +50,7 @@ recommend.get('/:slug', zValidator('param', z.object({ slug: z.string().min(1) }
        p.slug,
        p.title,
        p.cover_image,
-       p.has_original_chart,
+       p.has_original_chart, p.image_updated_at,
        p.difficulty,
        p.grid_size,
        p.color_count,

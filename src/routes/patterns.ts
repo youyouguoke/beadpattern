@@ -296,7 +296,7 @@ patterns.get('/', zValidator('query', ListPatternsQuerySchema), async (c) => {
   }
 
   let countSql = `SELECT COUNT(*) as count FROM patterns p`;
-  let dataSql = `SELECT p.id, p.slug, p.title, p.description, p.difficulty, p.status, p.cover_image, p.grid_size, p.color_palette, p.color_count, p.estimated_beads, p.has_original_chart, p.created_at, p.updated_at, COALESCE(a.views, 0) as views, COALESCE(a.likes, 0) as likes, COALESCE(a.downloads, 0) as downloads FROM patterns p LEFT JOIN analytics a ON a.pattern_id = p.id`;
+  let dataSql = `SELECT p.id, p.slug, p.title, p.description, p.difficulty, p.status, p.cover_image, p.grid_size, p.color_palette, p.color_count, p.estimated_beads, p.has_original_chart, p.image_updated_at, p.created_at, p.updated_at, COALESCE(a.views, 0) as views, COALESCE(a.likes, 0) as likes, COALESCE(a.downloads, 0) as downloads FROM patterns p LEFT JOIN analytics a ON a.pattern_id = p.id`;
 
   if (where.length > 0) {
     const clause = ' WHERE ' + where.join(' AND ');
