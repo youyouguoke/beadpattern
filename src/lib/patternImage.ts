@@ -134,6 +134,7 @@ export function getPatternImage(
     gridSize?: string;
     gridData?: BeadGrid | string | null;
     hasOriginalChart?: boolean;
+    imageUpdatedAt?: string;
   },
   opts?: { width?: number; height?: number; preferFinished?: boolean; preferGrid?: boolean }
 ): { type: "image" | "svg"; src: string; svg?: string } {
@@ -168,7 +169,10 @@ export function getPatternImage(
   function bustCache(src: string): string {
     const R2_PUBLIC_HOST = "pub-98e050954fa34ccebe6d2e8911f520a3.r2.dev";
     if (src.includes(R2_PUBLIC_HOST) && !src.includes("?")) {
-      return `${src}?v=2`;
+      const ver = pattern.imageUpdatedAt
+        ? encodeURIComponent(pattern.imageUpdatedAt)
+        : "3";
+      return `${src}?v=${ver}`;
     }
     return src;
   }
